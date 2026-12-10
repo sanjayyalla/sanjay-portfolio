@@ -1,92 +1,44 @@
 export const siteConfig = {
-  name: "Ryan Fitzgerald",
-  title: "Senior Software Engineer",
-  description: "Portfolio website of Ryan Fitzgerald",
-  accentColor: "#1d4ed8",
+  name: "Sanjay Yalla",
+  title: "Backend Software Engineer",
+  description: "Explore Sanjay Yalla’s backend engineering work across financial APIs, distributed data pipelines, and Java microservices.",
+  accentColor: "#2453a8",
   social: {
-    email: "your-email@example.com",
-    linkedin: "https://linkedin.com/in/yourprofile",
-    twitter: "https://x.com/rfitzio",
-    github: "https://github.com/RyanFitzgerald",
+    email: "sanjayyalla4661@gmail.com",
+    linkedin: "https://www.linkedin.com/in/sanjayyalla/",
+    github: "https://github.com/sanjayyalla",
+    twitter: "",
   },
-  aboutMe:
-    "Lorem ipsum dolor sit amet, consectetur adipisicing elit. Rem quos asperiores nihil consequatur tempore cupiditate architecto natus commodi corrupti quas quasi facere est, dignissimos odit nam veniam sapiente ut, vitae eligendi ipsum dolor, nostrum ullam impedit! Corrupti ratione mollitia temporibus necessitatibus, consectetur reiciendis recusandae id, dolorum quaerat, vero pariatur. Ratione!",
-  skills: ["Javascript", "React", "Node.js", "Python", "AWS", "Docker"],
+  aboutMe: "I’m a software engineer in Hyderabad. At Jocata, I build Python APIs for financial applications and work on the pipelines that move data between systems. I enjoy the questions that surface after an API call succeeds. How do we process the next batch efficiently? How does the workflow recover when a step fails?",
+  skills: ["Python", "FastAPI", "Java", "Spring Boot", "Apache Kafka", "Apache NiFi", "PostgreSQL", "ClickHouse", "MySQL"],
   projects: [
     {
-      name: "AI Dev Roundup Newsletter",
-      description:
-        "One concise email. Five minutes. Every Tuesday. Essential AI news & trends, production-ready libraries, powerful AI tools, and real-world code examples",
-      link: "https://aidevroundup.com/?ref=devportfolio",
-      skills: ["React", "Node.js", "AWS"],
+      name: "Loan Origination System",
+      description: "A loan application moves through onboarding, verification, and processing. I designed REST APIs around those stages and used a layered architecture to keep the business rules separate from persistence.",
+      link: "https://github.com/sanjayyalla/los-system",
+      skills: ["Java", "Spring Boot", "Hibernate", "PostgreSQL"],
     },
     {
-      name: "Chrome Extension Mastery: Build Full-Stack Extensions with React & Node.js",
-      description:
-        "Master the art of building production-ready, full-stack Chrome Extensions using modern web technologies and best practices",
-      link: "https://fullstackextensions.com/?ref=devportfolio",
-      skills: ["React", "Node.js", "AWS"],
-    },
-    {
-      name: "ExtensionKit",
-      description:
-        "Kit to jump-start your Chrome extension projects with a variety of battle-tested starter templates & examples",
-      link: "https://extensionkit.io/?ref=devportfolio",
-      skills: ["React", "Node.js", "AWS"],
+      name: "Order Management System",
+      description: "I split an e-commerce backend into services for authentication, products, orders, payments, shipping, and coupons. Secure REST APIs connect the steps from product selection to fulfillment.",
+      link: "https://github.com/sanjayyalla/e-commerce",
+      skills: ["Java", "Spring Boot", "Hibernate", "MySQL"],
     },
   ],
-  experience: [
-    {
-      company: "Tech Company",
-      title: "Senior Software Engineer",
-      dateRange: "Jan 2022 - Present",
-      bullets: [
-        "Led development of microservices architecture serving 1M+ users",
-        "Reduced API response times by 40% through optimization",
-        "Mentored team of 5 junior developers",
-      ],
-    },
-    {
-      company: "Startup Inc",
-      title: "Full Stack Developer",
-      dateRange: "Jun 2020 - Dec 2021",
-      bullets: [
-        "Built and launched MVP product from scratch using React and Node.js",
-        "Implemented CI/CD pipeline reducing deployment time by 60%",
-        "Collaborated with product team to define technical requirements",
-      ],
-    },
-    {
-      company: "Digital Agency",
-      title: "Frontend Developer",
-      dateRange: "Aug 2018 - May 2020",
-      bullets: [
-        "Developed responsive web applications for 20+ clients",
-        "Improved site performance scores by 35% on average",
-        "Introduced modern JavaScript frameworks to legacy codebases",
-      ],
-    },
-  ],
-  education: [
-    {
-      school: "University Name",
-      degree: "Bachelor of Science in Computer Science",
-      dateRange: "2014 - 2018",
-      achievements: [
-        "Graduated Magna Cum Laude with 3.8 GPA",
-        "Dean's List all semesters",
-        "President of Computer Science Club",
-      ],
-    },
-    {
-      school: "Online Platform",
-      degree: "Full Stack Development Certificate",
-      dateRange: "2019",
-      achievements: [
-        "Completed 500+ hours of coursework",
-        "Built 10+ portfolio projects",
-        "Specialized in React and Node.js",
-      ],
-    },
-  ],
+  experience: [{
+    company: "Jocata Financial Advisory Services",
+    title: "Associate Software Engineer",
+    dateRange: "Aug 2025 – Present · Hyderabad",
+    bullets: [
+      "Develop secure REST APIs with Python and FastAPI for financial applications.",
+      "Build distributed data workflows with Apache Kafka and NiFi, using batch and asynchronous processing.",
+      "Optimize SQL queries across PostgreSQL and ClickHouse for transactional and analytical workloads.",
+    ],
+  }],
+  education: [{
+    school: "Sasi Institute of Technology & Engineering",
+    degree: "B.Tech. in Information Technology",
+    dateRange: "2021 – 2025",
+    achievements: ["CGPA 8.8", "Java Full Stack Certification, Wipro TalentNext", "Python certification, Cisco Networking Academy"],
+  }],
 };
