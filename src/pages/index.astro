@@ -7,19 +7,28 @@ const projects = [
   {name:"Loan Origination System",role:"Financial software",repo:"los-system",desc:"A modular backend for moving a loan application from applicant onboarding through verification and processing.",tags:"Java · Spring Boot · PostgreSQL",nodes:["Onboarding","Verification","Processing"],notes:["Applicant onboarding captures the information used throughout the loan workflow.","Verification separates applicant checks from the rest of the application lifecycle.","Loan processing uses layered services and persistent application records."]},
   {name:"Commerce services",role:"Distributed systems",repo:"e-commerce",desc:"A service-based commerce backend with a gateway, service discovery, and dedicated modules for product, inventory, order, and transaction data.",tags:"Spring Boot · Eureka · MySQL",nodes:["Gateway","Catalog","Orders"],notes:["The API gateway is the entry point. Eureka provides service discovery.","Product and inventory services keep catalog information and stock data in separate modules.","Order and transaction services handle distinct parts of the purchase lifecycle."]}
 ];
+const additionalProjects = [
+  ["Flutter Shop", "Flutter · Dart", "Browse products, open a product detail screen, and manage a cart with shared state.", "shop_app_flutter"],
+  ["Agentic AI experiments", "Python · LangChain · MCP", "Explore tool calling, agent creation, and asynchronous Python examples.", "Oracle-Agentic-AI"],
+  ["Home Budget Tracker", "Firebase · Firestore", "A personal budgeting project with a web frontend and Firestore storage.", "home-budget-tracker"],
+  ["Heart Stroke Prediction", "Machine learning", "An academic prediction project with separate data, model, and frontend components.", "heart-stroke-prediction"]
+];
 const skills=[
  ["Backend engineering","Python · FastAPI · Java · Spring Boot","Financial APIs at Jocata and modular Java services for loan origination."],
  ["Data systems","Apache Kafka · Apache NiFi · PostgreSQL · ClickHouse","Distributed workflows and SQL optimization across transactional and analytical data."],
- ["Applied AI","Gemini · Qdrant · n8n · RAG","Retrieve résumé context, evaluate a job match, and route the result to Sheets and Telegram."],
+ ["AI engineering","LangChain · OpenAI · Gemini · MCP","My agent experiments use LangChain tools. In AI JobMatch, Gemini evaluates job listings against the candidate’s experience."],
+ ["Retrieval and automation","Retrieval-augmented generation (RAG) · Qdrant · n8n","AI JobMatch retrieves relevant résumé passages from Qdrant and sends recommendations through Telegram."],
+ ["Mobile development","Flutter · Dart","I built mobile features during my Bag N Dash internship. My Flutter Shop project demonstrates product navigation and cart state."],
  ["Software development","React · JavaScript · Git · JUnit","Frontend development, version control, and testing across coursework and personal projects."]
 ];
 const drive = "https://drive.google.com/file/d/";
 const credentials = [
+ ["AWS Certified AI Practitioner","Amazon Web Services","AWS Certification","https://www.credly.com/badges/c5cdc5dd-f140-4714-bea0-19d31fc42333/public_url"],
  ["Java Full Stack","Wipro TalentNext","October 2024",drive+"1OJoNmslbETKe6EujCLfaIeQ-ZfEBL-fG/view"],
  ["AI–ML Virtual Internship","AWS Academy","May – July 2023",drive+"10bZPOZ0_1U8vBP8rOSxarDV8m1SGrpQx/view"],
  ["Python","Cisco Networking Academy","Certification",drive+"1r1xgTs5gRL0DNyM6oakPtEJcvnN82d1H/view"],
- ["Interactivity with JavaScript","Coursera","Course certificate",me.social.linkedin],
- ["Zero Trust Certified Associate","Zscaler","Feb 2024 – Feb 2027",me.social.linkedin]
+ ["Interactivity with JavaScript","Coursera","Course certificate",undefined],
+ ["Zero Trust Certified Associate","Zscaler","Feb 2024 – Feb 2027","https://verify.skilljar.com/c/dtr85nje6n4m"]
 ];
 ---
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Sanjay Yalla — Backend &amp; AI Engineering</title>
@@ -28,21 +37,45 @@ const credentials = [
 {process.env.PORTFOLIO_URL && <meta property="og:image" content={process.env.PORTFOLIO_URL.replace(/\/$/, "") + "/social.png"} />}
 <link rel="icon" href={root+"favicon.svg"}/></head>
 <body><a class="skip" href="#work">Skip to projects</a>
-<header><div class="bar"><a class="brand" href="#top"><b>SY</b> Sanjay Yalla</a><nav aria-label="Portfolio"><a href="#work">Work</a><a href="#skills">Skills</a><a href="#profile">Profile</a><a href="#credentials">Credentials</a></nav><a class="contact" href={me.social.linkedin}>LinkedIn ↗</a></div></header>
+<header><div class="bar"><a class="brand" href="#top"><b>SY</b> Sanjay Yalla</a><nav aria-label="Portfolio"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#credentials">Credentials</a></nav><a class="contact" href={me.social.linkedin}>LinkedIn ↗</a></div></header>
 <main id="top"><section class="hero">
 <div class="art" aria-hidden="true"><canvas id="sculpture"></canvas></div>
 <div class="shell hero-copy"><div class="eyebrow"><i></i> Software engineer · Hyderabad, IN</div><h1>Sanjay<br/><em>Yalla.</em></h1>
 <p>I build backend systems for financial applications and explore what AI can do with the right data.</p>
 <div class="actions"><a class="button" href="#work">Explore my work <span>↓</span></a><a class="plain" href={github}>GitHub ↗</a></div></div></section>
+<section class="shell section" id="experience">
+  <h2>Work experience<span>.</span></h2>
+  <div class="timeline">
+    <article><div><small>Aug 2025 – present</small><p>Hyderabad, India</p></div>
+      <div><h3>Associate Software Engineer</h3><strong>Jocata Financial Advisory Services</strong>
+        <ul><li>Develop secure REST APIs for financial applications using Python and FastAPI.</li>
+          <li>Build distributed data workflows with Apache Kafka and NiFi, including asynchronous and batch processing.</li>
+          <li>Tune PostgreSQL and ClickHouse queries for transactional and analytical workloads.</li></ul></div></article>
+    <article><div><small>Jan – May 2025</small><p>Internship</p></div>
+      <div><h3>Flutter Developer Intern</h3><strong>Bag N Dash</strong>
+      <p>Developed mobile application features using Flutter and Dart.</p>
+      <a class="plain" href="https://play.google.com/store/apps/details?id=com.bagndash.bagndashapp">Company’s app on Google Play ↗</a></div></article>
+  </div>
+</section>
 <section id="work" class="shell section"><div class="heading"><div><small>PROJECT ARCHIVE</small><h2>Selected work<span>.</span></h2></div><a class="plain" href={github+"?tab=repositories"}>All repositories ↗</a></div>
 <article class="feature"><div class="feature-copy"><small>AI &amp; AUTOMATION</small><h3>AI JobMatch</h3><p>Which roles fit the experience on a résumé? This workflow discovers openings, retrieves relevant résumé passages, and uses Gemini to evaluate each match before sending recommendations to Telegram.</p><p class="tags">n8n · Gemini · Qdrant · Apify</p><a class="plain" href={github+"/ai-jobmatch-automation"}>Explore repository ↗</a></div>
 <div class="screen"><div class="screenbar"><span class="lights">● ● ●</span> n8n / workflow preview</div>
 <div class="shots">{["daily-job-discovery-workflow","resume-rag-ingestion-workflow"].map((name,i)=><a href={root+"work/"+name+".png"} target="_blank" rel="noopener" hidden={i===1} data-shot={i}><img src={root+"work/"+name+".png"} alt={i===0?"Full n8n job discovery and AI evaluation workflow. Open full-size screenshot.":"Full n8n résumé ingestion and vector storage workflow. Open full-size screenshot."}/></a>)}</div>
 <div class="switch">{["Job discovery","Résumé ingestion"].map((label,i)=><button data-view={i} aria-pressed={i===0}>{label}</button>)}</div></div></article>
 <div class="pair">{projects.map((p,i)=><article class={"project p"+i}><div class="diagram"><small>INTERACTIVE SERVICE MAP</small><div class="nodes">{p.nodes.map((n,j)=><button aria-pressed={j===0} data-note={p.notes[j]}>{n}</button>)}</div><p aria-live="polite">{p.notes[0]}</p></div><div class="project-copy"><small>{p.role}</small><h3>{p.name}</h3><p>{p.desc}</p><p class="tags">{p.tags}</p><a class="plain" href={github+"/"+p.repo}>View source ↗</a></div></article>)}</div></section>
+<section class="shell more-projects" aria-label="Additional projects">
+  <h3>More projects</h3><div class="pair">
+  {additionalProjects.map(([name, stack, description, repo]) => (
+    <article class="project project-copy"><small>{stack}</small><h3>{name}</h3>
+      <p>{description}</p><a class="plain" href={github+"/"+repo}>Explore repository ↗</a></article>
+  ))}</div>
+</section>
 <section class="shell section" id="skills"><small>TECHNICAL PRACTICE</small><h2>Skills in use<span>.</span></h2><div class="skills">{skills.map(([name,tools,text])=><article><h3>{name}</h3><div><strong>{tools}</strong><p>{text}</p></div></article>)}</div></section>
-<section class="shell section" id="profile"><small>BACKGROUND</small><h2>Engineer profile<span>.</span></h2><div class="profile"><article><small>EXPERIENCE</small><h3>Jocata</h3><strong>Associate Software Engineer</strong><p>August 2025 – present · Hyderabad</p><p>I develop secure FastAPI services, build asynchronous data pipelines, and tune queries in PostgreSQL and ClickHouse for financial applications.</p></article><article><small>EDUCATION</small><h3>B.Tech. in IT</h3><strong>Sasi Institute of Technology &amp; Engineering</strong><p>2021 – 2025 · CGPA 8.8</p></article><article><small>INTERESTS</small><h3>Applied AI</h3><p>I’m interested in retrieval, workflow automation, and how software teams investigate failing tests. My CI demo uses a small FastAPI app with a deliberately failing arithmetic test.</p><a class="plain" href={github+"/ai-ci-fix-agent-demo"}>Explore CI demo ↗</a></article></div></section>
-<section class="shell section" id="credentials"><small>CONTINUING EDUCATION</small><h2>Credentials<span>.</span></h2><div class="creds">{credentials.map(([name,issuer,date,url])=><a href={url}><div><small>{issuer}</small><h3>{name}</h3></div><span>{date}</span><b aria-hidden="true">↗</b></a>)}</div></section></main>
+<section class="shell section" id="profile"><small>BACKGROUND</small><h2>Engineer profile<span>.</span></h2><div class="profile"><article><small>EDUCATION</small><h3>B.Tech. in IT</h3><strong>Sasi Institute of Technology &amp; Engineering</strong><p>2021 – 2025 · CGPA 8.8</p></article><article><small>INTERESTS</small><h3>Applied AI</h3><p>I’m interested in retrieval, workflow automation, and how software teams investigate failing tests. My CI demo uses a small FastAPI app with a deliberately failing arithmetic test.</p><a class="plain" href={github+"/ai-ci-fix-agent-demo"}>Explore CI demo ↗</a></article></div></section>
+<section class="shell section" id="credentials"><small>CONTINUING EDUCATION</small><h2>Credentials<span>.</span></h2><div class="creds">{credentials.map(([name,issuer,date,url]) => {
+  const Row = url ? "a" : "div";
+  return <Row class="credential-row" href={url}><div><small>{issuer}</small><h3>{name}</h3></div><span>{date}</span>{url && <b aria-hidden="true">↗</b>}</Row>;
+})}</div></section></main>
 <footer class="shell"><small>CONTACT</small><h2>Get in touch<span>.</span></h2><div class="actions"><a class="button" href={"mailto:"+me.social.email}>Email Sanjay</a><a class="plain" href={me.social.linkedin}>LinkedIn ↗</a><a class="plain" href={github}>GitHub ↗</a></div></footer>
 <script>
 import "../scripts/sculpture";
