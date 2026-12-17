@@ -1,5 +1,6 @@
 ---
 import Vignette from "../components/Vignette.astro";
+import Activity from "../components/Activity.astro";
 import Desk from "../components/Desk.astro";
 import Mark from "../components/Mark.astro";
 import { siteConfig as me } from "../config";
@@ -138,7 +139,7 @@ const credentials = [
  <div class="btn-row"><a class="btn btn--primary" href="#work">Explore projects<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href={github}>View GitHub</a></div>
  <p class="hero__proof"><a class="link" href={credentials[0][3]}>AWS Certified AI Practitioner</a></p>
  </div>
- <div class="desk-scene span-6 start-7"><Desk />
+ <div class="desk-scene span-6 start-7"><div class="hero-stage"><canvas aria-hidden="true"></canvas><Desk /></div>
    <a href="#toolkit" class="launch">Explore my toolkit <span aria-hidden="true">↓</span></a>
  </div>
 </div></div></section>
@@ -218,9 +219,10 @@ const credentials = [
  <div class="ledger">{additionalProjects.map(([icon,name,stack,desc,repo])=>
    <a href={github+"/"+repo}><Mark name={icon}/><strong>{name}</strong><small>{stack}</small><span class="summary">{desc}</span><span aria-hidden="true">↗</span></a>)}</div>
 </div>
+<Activity />
 </div></section>
 <section class="section" id="experience"><div class="wrap"><h2>Work experience</h2>
-<div class="timeline fill">
+<div class="timeline fill"><span class="career-track" aria-hidden="true"></span>
     <article><div><div class="stack-icons"><Mark name="python"/><Mark name="fastapi"/><Mark name="kafka"/><Mark name="postgres"/></div><small>Aug 2025 – present</small><p>Hyderabad, India</p></div>
       <div><h3>Associate Software Engineer</h3><strong>Jocata Financial Advisory Services</strong>
         <ul><li>Develop secure REST APIs for financial applications using Python and FastAPI.</li>
@@ -274,6 +276,7 @@ const credentials = [
 </dialog>
 {["system","motion/motion"].map(file=><script is:inline type="module" src={root+"assets/"+file+".js"}></script>)}
 <script>
+import { setupHero } from "../hero";
 import { setupCamera } from "../orbit-camera";
 // Start downloading the project diagram shortly before it scrolls into view.
 const copilotPanel = document.querySelector<HTMLElement>(".copilot")!;
@@ -298,7 +301,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const desk = document.querySelector<SVGSVGElement>(".desk")!;
 // Start an eased lift as each card enters, even in browsers without view timelines.
 const cards = document.querySelectorAll(
-  ".ai-grid article, .pair article, .ledger > a, .timeline article, .skill-grid > div, .credential-row"
+  ".ai-grid article, .pair article, .ledger > a, .skill-grid > div, .credential-row"
 );
 const floatObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -341,6 +344,7 @@ let stopped = false;
 const sketches = [desk,...document.querySelectorAll<SVGSVGElement>(".vignette")];
 const onScreen = new Set<Element>();
 let inView = false;
+const hero = setupHero(desk.parentElement!);
 const camera = setupCamera(orbit, motion);
 function syncMotion(){
   const still = dialog.open || motion.matches || document.hidden;
@@ -348,6 +352,7 @@ function syncMotion(){
     const active = !still && onScreen.has(sketch);
     sketch.toggleAttribute("data-playing",active);
     if (sketch === desk) {
+      hero(active);
       if (active) desk.unpauseAnimations();
       else desk.pauseAnimations();
     }

@@ -622,3 +622,25 @@ main > #toolkit.cosmos {
     #profile .paper {--stack-x:0px;--stack-y:calc(100% + 18px)}
   }
 }
+
+.hero-stage {position:relative;width:100%;display:grid;justify-items:center}
+.hero-stage canvas {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.hero-stage .desk {position:relative;transition:opacity .75s,scale 1s cubic-bezier(.2,.7,.25,1)}
+@media(prefers-reduced-motion:no-preference){
+  .hero-stage.forming .desk {opacity:0;scale:.87}
+}
+.timeline {position:relative;padding-left:clamp(24px,3vw,48px)}
+.career-track {position:absolute;left:7px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.career-track::before {content:"";display:block;height:100%;background:linear-gradient(var(--accent),#16bfa6);box-shadow:0 0 10px #229dff88;transform-origin:top}
+.timeline article {position:relative}
+.timeline article::before {content:"";position:absolute;left:calc(2px - clamp(24px,3vw,48px));top:36px;width:12px;height:12px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px var(--bg),0 0 0 7px #25b6df77,0 0 20px #25b6df}
+@keyframes trace-career {from {transform:scaleY(0)} to {transform:scaleY(1)}}
+@keyframes mark-role {from {scale:.35;opacity:.3} to {scale:1;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  .timeline {view-timeline:--career block}
+  .career-track::before {animation:trace-career linear both;animation-timeline:--career;animation-range:cover 10% cover 65%}
+  .timeline article::before {animation:mark-role ease-out both;animation-timeline:--career;animation-range:cover 10% cover 20%}
+  .timeline article:last-child::before {animation-range:cover 36% cover 48%}
+ }
+}

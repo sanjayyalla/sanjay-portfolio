@@ -1,0 +1,433 @@
+<section class="gh-component" id="activity" aria-label="GitHub activity">
+  <div class="gh-header">
+    <div class="gh-identity">
+      <a class="gh-profile-link" href="https://github.com/sanjayyalla">@sanjayyalla</a>
+      <span class="gh-meta">GitHub activity</span>
+    </div>
+    <span class="gh-live-readout" aria-live="polite"></span>
+  </div>
+  <div class="gh-filter-bar">
+    <div class="gh-filter-list" role="group" aria-label="Filter by primary language"></div>
+  </div>
+  <p class="period" aria-live="polite">Loading public GitHub activity…</p>
+  <div class="gh-graph"></div>
+  <template>
+    <button class="filter-chip" type="button"><span class="chip-swatch"></span></button>
+    <article class="repo-lane">
+      <div class="repo-info">
+        <a class="repo-name-link"></a>
+        <p class="repo-desc"></p>
+      </div>
+      <div class="commit-track"></div>
+    </article>
+    <button type="button" class="commit-sq" data-active="true"></button>
+    <span class="commit-sq"></span>
+  </template>
+</section>
+<script>
+  import { setupActivity } from "../github-activity";
+  setupActivity(document.querySelector<HTMLElement>("#activity")!);
+</script>
+<style>
+
+    .gh-component {
+      --ground: #090a09;
+      --surface: #090a09;
+      --surface-chip: #101110;
+      --surface-btn: #131613;
+      --rule: #292b29;
+      --rule-lane: #242724;
+      --rule-grid: #1c201c;
+      --chip-border: #272a27;
+      --btn-border: #303430;
+      --btn-border-hover: #555a55;
+      --ink: #eeeeee;
+      --ink-muted: #888888;
+      --ink-axis-month: #c6c9c5;
+      --ink-axis-day: #bfc2be;
+      --axis-dash: #343834;
+      --btn-glyph: #c8ceca;
+
+      --track-bg: #171917;
+      --track-edge: #222622;
+      --mixed-bg: #202420;
+      --mixed-edge: #272c27;
+
+      --lang-js: #b8db41;
+      --lang-html: #e38e65;
+      --lang-java: #cc9866;
+      --lang-ts: #519aba;
+      --lang-css: #43a5d5;
+      --lang-vue: #66b981;
+      --lang-py: #419799;
+
+      --focus-ring: #b8db41;
+      --hover-tint: rgba(238, 238, 238, 0.03);
+    }
+
+    :global(html:not([data-theme="dark"])) .gh-component {
+      --ground: #f6f7f5;
+      --surface: #ffffff;
+      --surface-chip: #f2f4f2;
+      --surface-btn: #f4f5f4;
+      --rule: #d5d9d5;
+      --rule-lane: #e2e5e2;
+      --rule-grid: #ebeeeb;
+      --chip-border: #cfd4cf;
+      --btn-border: #c5cac5;
+      --btn-border-hover: #6e756e;
+      --ink: #121412;
+      --ink-muted: #5d635d;
+      --ink-axis-month: #3b403b;
+      --ink-axis-day: #525852;
+      --axis-dash: #bfc5bf;
+      --btn-glyph: #2d312d;
+
+      --track-bg: #eaedea;
+      --track-edge: #dce0dc;
+      --mixed-bg: #d3d9d3;
+      --mixed-edge: #c0c7c0;
+
+      --lang-js: #7d9b12;
+      --lang-html: #c96438;
+      --lang-java: #a87139;
+      --lang-ts: #2c789a;
+      --lang-css: #1d80b2;
+      --lang-vue: #2e8b52;
+      --lang-py: #217678;
+
+      --focus-ring: #121412;
+      --hover-tint: rgba(18, 20, 18, 0.025);
+    }
+
+    /* Compact Component Frame */
+    .gh-component {
+      width: 100%;
+      max-width: 960px;
+      background-color: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 0;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    /* Top Header Bar */
+    .gh-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .gh-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .gh-profile-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      line-height: 20px;
+      transition: opacity 150ms ease;
+    }
+
+    .gh-profile-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .gh-profile-link:focus-visible {
+      outline: 1.5px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
+
+    .gh-octocat {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+
+    .gh-meta {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      padding-left: 12px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .gh-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gh-live-readout {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .gh-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--rule);
+      flex-wrap: wrap;
+    }
+
+    .gh-filter-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface-chip);
+      color: var(--ink);
+      border: 1px solid var(--chip-border);
+      border-radius: 0;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 16px;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease, transform 100ms ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--chip-accent, var(--btn-border-hover));
+    }
+
+    .filter-chip:active {
+      transform: translateY(1px);
+    }
+
+    .filter-chip:focus-visible {
+      outline: 1.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      border-width: 1.5px;
+      padding: 5.5px 9.5px;
+      border-color: var(--chip-accent, var(--ink));
+      background: color-mix(in srgb, var(--chip-accent, var(--ink)) 12%, var(--surface-chip));
+    }
+
+    .chip-swatch {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      background-color: var(--chip-accent, var(--track-bg));
+      border: 1px solid var(--chip-accent, var(--track-edge));
+    }
+
+    .chip-count {
+      color: var(--ink-muted);
+    }
+
+    .gh-kbd-hint {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gh-kbd-hint kbd {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border: 1px solid var(--chip-border);
+      background: var(--surface-chip);
+      color: var(--ink);
+    }
+
+    /* Activity Graph Container */
+    .gh-graph-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rule) transparent;
+    }
+
+    .gh-graph {
+      min-width: 780px;
+      position: relative;
+    }
+
+    /* Repository Lane */
+    .repo-lane {
+      display: grid;
+      grid-template-columns: 220px 1fr 44px;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--rule-lane);
+      position: relative;
+      transition: background-color 150ms ease, opacity 180ms ease;
+    }
+
+    .repo-lane:hover {
+      background-color: var(--hover-tint);
+    }
+
+    .repo-lane.is-hidden {
+      display: none;
+    }
+
+    .repo-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .repo-name-link {
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      max-width: 100%;
+    }
+
+    .repo-name-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .repo-name-link:focus-visible {
+      outline: 1.5px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .repo-desc {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 15px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0;
+    }
+
+    .repo-langs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .repo-lang-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      line-height: 14px;
+      color: var(--ink-muted);
+    }
+
+    .repo-lang-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--dot-color);
+      flex-shrink: 0;
+    }
+
+    /* Commit Track */
+    .commit-track {
+      display: grid;
+      grid-template-columns: repeat(36, 12px);
+      gap: 3px;
+      align-items: center;
+      position: relative;
+      padding: 4px 0;
+    }
+
+    /* Faint vertical column lines every 6 columns */
+    .commit-track::before {
+      content: "";
+      position: absolute;
+      inset: -14px 0 -14px 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        to right,
+        var(--rule-grid) 0px,
+        var(--rule-grid) 1px,
+        transparent 1px,
+        transparent 90px
+      );
+      opacity: 0.9;
+    }
+
+    .commit-sq {
+      width: 12px;
+      height: 12px;
+      background-color: var(--track-bg);
+      border: 1px solid var(--track-edge);
+      position: relative;
+      z-index: 1;
+      transition: transform 120ms ease, opacity 150ms ease;
+    }
+
+    .commit-sq[data-active="true"] {
+      background-color: var(--sq-color);
+      border-color: var(--sq-edge, var(--sq-color));
+    }
+
+    .commit-sq[data-active="true"]:hover {
+      transform: scale(1.18);
+      z-index: 2;
+    }
+
+    .commit-sq.is-dimmed {
+      opacity: 0.22;
+    }
+
+
+.gh-component {scroll-margin-top:calc(var(--nav) + 16px);margin:40px auto 0;color:var(--ink)}
+.gh-graph {min-width:0}
+.gh-filter-list {flex-wrap:wrap}
+.repo-lane {grid-template-columns:220px 1fr}
+.commit-track {grid-template-columns:repeat(36,1fr);gap:3px;width:100%;min-width:0}
+.commit-sq {width:100%;height:18px;padding:0;border-radius:2px;min-width:0}
+button.commit-sq {cursor:pointer}
+.period {font:13px/1.5 monospace;padding:12px 24px;color:var(--ink)}
+@media(max-width:850px){
+ .repo-lane {grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}
+ .gh-header,.gh-filter-bar,.period {padding:12px}
+ .gh-meta {display:none}
+ .commit-track {gap:2px}
+}
+</style>
