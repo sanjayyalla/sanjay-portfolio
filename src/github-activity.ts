@@ -146,7 +146,17 @@ export function setupActivity(root:HTMLElement) {
       root.querySelector(".gh-meta")!.textContent = "GitHub activity";
       try { localStorage.setItem(cacheKey,JSON.stringify(cache)); } catch { /* Keep in memory. */ }
     } catch {
-      if (cache) root.querySelector(".gh-meta")!.textContent = "Cached · " + new Date(cache.checked).toLocaleString();
+      if (!cache) {
+        try {
+          const response = await fetch(root.dataset.fallback!, {signal:AbortSignal.timeout(6000)});
+          if (response.ok) {
+            const fallback:Cache = await response.json();
+            cache = fallback;
+            draw(fallback);
+          }
+        } catch { /* The profile link remains available. */ }
+      }
+      if (cache) root.querySelector(".gh-meta")!.textContent = "Cached Â· " + new Date(cache.checked).toLocaleString();
       if (!cache) period.textContent = "GitHub is temporarily unavailable. Open @sanjayyalla to see the repositories.";
     } finally {
       busy = false;

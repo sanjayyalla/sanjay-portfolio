@@ -1,4 +1,7 @@
-<section class="gh-component" id="activity" aria-label="GitHub activity">
+---
+const activityUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/") + "github-activity.json";
+---
+<section class="gh-component" id="activity" data-fallback={activityUrl} aria-label="GitHub activity">
   <div class="gh-header">
     <div class="gh-identity">
       <a class="gh-profile-link" href="https://github.com/sanjayyalla">@sanjayyalla</a>
