@@ -1,0 +1,85 @@
+---
+interface Props { scene: "search" | "server" | "mail" }
+const {scene} = Astro.props;
+---
+<svg class="vignette" data-scene={scene} aria-hidden="true" focusable="false" viewBox="0 0 210 88" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  {scene==="search" && <>
+    <path d="M9 79q51-3 150-1m-48 6h24" opacity=".6"/>
+    <path d="m37 71-6-51 45-7 9 55Z" fill="var(--paper)"/>
+    <path d="M48 74 49 8l44 1 16 16-1 49Z" fill="var(--paper)"/>
+    <path d="m93 10-1 16 16-1M59 22h18M59 33h38M59 43h29M59 53h37m-37 10h16"/>
+    <path d="m17 41 6 3M14 54l9-1m-7 12 7-4"/>
+    <g class="lens">
+      <path d="m111 52 21 17q5 5 10-1t-2-10l-22-13Z" fill="var(--sun)"/>
+      <circle cx="101" cy="37" r="22" fill="var(--paper)"/>
+      <circle cx="101" cy="37" r="17" fill="var(--aqua)" stroke="none"/>
+      <path d="M91 36q4 4 7 9l13-16" stroke="#0e3862" stroke-width="3.5"/>
+    </g>
+    <path class="glint" fill="var(--sun)" d="M157 11q0 13 12 14-12 2-12 15-2-13-12-15 10-1 12-14Z"/>
+    <path d="m176 39 1 10m-5-5 9-1"/>
+  </>}
+  {scene==="server" && <>
+    <path d="M6 78q115-3 198 0M44 83h22m88 0h32" opacity=".55"/>
+    <path d="M63 29h19q8 0 8 7v13q0 8 8 8h38m0-32h-17q-8 0-8 8v12q0 10-10 10H63" stroke-width="2" stroke-dasharray="3 5"/>
+    <g fill="var(--sun)"><circle class="packet" cx="65" cy="29" r="5"/><circle class="packet return" cx="135" cy="25" r="5"/></g>
+    <path fill="var(--paper)" d="M13 20v42c-1 15 51 15 51 0V20Z"/>
+    <ellipse cx="38.5" cy="20" rx="25.5" ry="10" fill="var(--aqua)"/>
+    <path d="M13 34c2 14 48 14 51 0M13 48c2 15 49 15 51 0M24 35l3 1m-3 13 3 1m-3 13 3 1"/>
+    {[13,34,55].map(y=><g transform={`translate(136 ${y})`}>
+      <rect width="60" height="18" rx="5" fill="var(--paper)"/>
+      <circle cx="10" cy="9" r="3" fill="var(--aqua)"/>
+      <path d="M33 9h16m-25 0h2"/>
+    </g>)}
+  </>}
+  {scene==="mail" && <>
+    <path d="M6 72q89 3 114 0m-84 7h49" opacity=".65"/>
+    <path d="M21 67V29L58 6l39 23v38Z" fill="var(--paper)"/>
+    <g class="letter">
+      <path d="m32 58-1-41 53-2 1 44Z" fill="var(--aqua)"/>
+      <path d="M44 29h31m-28 9h18" stroke="#124a74"/>
+    </g>
+    <path d="M20 28 59 51 98 28l-1 40-76 1Z" fill="var(--paper)"/>
+    <path d="M21 67 48 46m49 20L68 46M8 36l6 3m-9 8h8"/>
+    <path d="M105 51q31 12 32-9c1-16-25-8-12 8q15 18 49-17" stroke-dasharray="3 6"/>
+    <g class="airmail">
+      <path fill="var(--sun)" d="m156 22 46-14-14 38-10-16Z"/>
+      <path d="m179 31 22-22m-23 21-3 11 8-6"/>
+    </g>
+  </>}
+</svg>
+<style>
+  .vignette {
+    --paper:#eff8ff;--aqua:#91e8f9;--sun:#ffd276;
+    color:var(--accent);width:clamp(125px,14vw,204px);height:auto;
+    overflow:visible;pointer-events:none;flex:none
+  }
+  :global([data-theme=dark]) .vignette,.vignette:not([data-scene=server]) {
+    --paper:#103256;color:#93dcff
+  }
+  @media(max-width:760px){.vignette{width:clamp(74px,24vw,122px)}}
+  @media(prefers-reduced-motion:no-preference){
+    .lens {animation:scan 4.8s ease-in-out infinite}
+    .glint {transform-origin:center;transform-box:fill-box;animation:shine 2.4s ease-in-out infinite}
+    .packet {animation:relay 3.6s infinite linear}
+    .return {animation-name:reply}
+    .letter {animation:send 4.6s ease-in-out infinite}
+    .airmail {animation:soar 4.6s ease-in-out infinite}
+    .vignette:not([data-playing]) * {animation-play-state:paused}
+  }
+  @keyframes scan {0%,100%{transform:translate(0,0)}35%{transform:translate(-31px,-4px)}65%{transform:translate(-28px,13px)}85%{transform:translate(1px,8px)}}
+  @keyframes shine {50%{transform:scale(.46) rotate(40deg)}}
+  @keyframes relay {
+    0%{transform:translate(0,0);opacity:0}5%{opacity:1}
+    12%{transform:translate(19px,0)}16%{transform:translate(25px,7px)}
+    23%{transform:translate(25px,20px)}28%{transform:translate(33px,28px)}
+    45%{opacity:1}50%,100%{transform:translate(66px,28px);opacity:0}
+  }
+  @keyframes reply {
+    0%,50%{transform:translate(0,0);opacity:0}55%{opacity:1}
+    60%{transform:translate(-16px,0)}65%{transform:translate(-24px,8px)}
+    72%{transform:translate(-24px,20px)}78%{transform:translate(-34px,30px)}
+    95%{opacity:1}100%{transform:translate(-70px,30px);opacity:0}
+  }
+  @keyframes send {0%,100%{transform:translateY(9px)}25%,55%{transform:translateY(-9px)}}
+  @keyframes soar {0%,20%,100%{transform:translate(-10px,9px)}68%{transform:translate(5px,-3px)}}
+</style>

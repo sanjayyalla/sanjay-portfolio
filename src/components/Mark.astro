@@ -1,0 +1,15 @@
+---
+import { readFileSync } from "node:fs";
+interface Props { name: string }
+const {name} = Astro.props;
+const file = readFileSync("public/assets/icons/" + name + ".svg");
+// Cache larger, repeated marks independently. Keep tiny glyphs in the page.
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const url = file.length > 3500
+  ? base + "/assets/icons/" + name + ".svg"
+  : "data:image/svg+xml;base64," + file.toString("base64");
+---
+<span class="tool-mark" data-mark-name={name} aria-hidden="true">
+  <img width="24" height="24" alt="" loading="lazy" src={url}/>
+</span>
+
