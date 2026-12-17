@@ -554,15 +554,15 @@ main > #toolkit.cosmos {
 .orbit .cluster:nth-of-type(9){--tone:#739aff}
 .orbit .planet-name {background:#041329aa;border-radius:8px;padding:2px 5px}
 .orbit .cluster {--size:clamp(58px,12cqmin,98px)}
-.sun {position:absolute;top:50%;left:50%;width:min(25cqmin,16cqw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#ffaf16;box-shadow:0 0 6px 3px #fff7be,0 0 16px 6px #ffad37,0 0 54px 10px #ff721ca8,0 0 115px 26px #ff9e252f}
+.orbit .sun {position:absolute;top:50%;left:50%;width:min(25cqmin,16cqw);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#ffaf16;box-shadow:0 0 6px 3px #fff7be,0 0 16px 6px #ffad37,0 0 54px 10px #ff721ca8,0 0 115px 26px #ff9e252f}
 .corona,.photosphere {position:absolute;border-radius:50%;inset:0}
-.corona {inset:-33%;background:repeating-conic-gradient(from 10deg,#ffde83b3 0deg,transparent 2deg 5deg,#fff6b466 6deg,transparent 8deg 13deg);mask-image:radial-gradient(#000 38%,transparent 70%);filter:blur(1px);animation:moon-spin 55s linear infinite}
-.photosphere {overflow:hidden;background:radial-gradient(circle at 43% 40%,#fffbd5,#ffda4b 41%,#ff8912 80%)}
-.photosphere::before {content:"";position:absolute;inset:0 -100% 0 0;background:url(solar.svg) 0 0/50% 100% repeat-x;opacity:.86;animation:planet-spin 38s linear infinite}
-.photosphere::after {content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ffffcca6,transparent 51%,#ff55004d 70%);box-shadow:inset 0 0 6px 3px #fffbc0,inset 0 0 22px #ff8e17}
+.corona {inset:-32%;background:radial-gradient(closest-side,#ffac40a6 50%,#ff921d4a 65%,transparent)}
+.photosphere {overflow:hidden;background:#ffb631}
+.photosphere::before {content:"";position:absolute;inset:0;background:url(solar-surface.webp) center/cover}
+.photosphere::after {content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff5a533 10%,transparent 55%,#de61003d 82%,#aa420099 99%);box-shadow:inset 0 0 2px #fff2a2}
 @media(max-width:680px){
  .orbit {height:clamp(410px,117vw,545px)}
- .sun {width:20cqw}
+ .orbit .sun {width:20cqw}
  .orbit .cluster {--size:clamp(44px,13.5cqw,65px)}
  .orbit .planet-name {font-size:clamp(10px,2.8vw,14px);padding:2px;top:calc(100% + 5px)}
  .specialties {margin-top:42px}
@@ -573,4 +573,52 @@ main > #toolkit.cosmos {
 .cluster:nth-of-type(8) .tool-mark+.tool-mark {margin-left:-2px}
 @media(max-width:680px){
  .orbit .cluster {--size:clamp(48px,14.5cqw,70px)}
+}
+
+@keyframes float-in {
+  from {translate:0 var(--rise); scale:.963; opacity:.35}
+  72% {translate:0 -5px; scale:1; opacity:1}
+  to {translate:0 0; scale:1}
+}
+@keyframes drift {
+  0%,100% {translate:0 0}
+  50% {translate:0 -8px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .floating {
+    --rise:clamp(48px,8svh,84px);
+    --delay:0ms;
+    animation:float-in 850ms cubic-bezier(.22,.7,.26,1) var(--delay) backwards;
+  }
+  .floating.from-top {--rise:-38px}
+  :is(.ai-grid,.pair) > .floating:nth-child(even) {--delay:100ms}
+  :is(.ai-grid,.pair) > .floating {
+    animation-name:float-in,drift;
+    animation-duration:850ms,5s;
+    animation-delay:var(--delay),calc(850ms + var(--delay));
+    animation-timing-function:cubic-bezier(.22,.7,.26,1),ease-in-out;
+    animation-iteration-count:1,infinite;
+    animation-fill-mode:backwards,none;
+  }
+  :is(.ai-grid,.pair) > .floating:nth-child(even) {
+    animation-duration:850ms,6.4s;
+  }
+  .floating:focus-within {animation:none}
+}
+@media (pointer:coarse) {
+  .planet::before {animation:none}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  #profile .paper {
+    transition:translate .85s cubic-bezier(.2,.8,.24,1),rotate .85s,transform .35s;
+    --stack-x:106.25%;
+    --stack-y:0px;
+  }
+  #profile.stacked .paper:first-child {translate:var(--stack-x) var(--stack-y);rotate:-5deg}
+  #profile.stacked .paper:last-child {translate:calc(-1 * var(--stack-x)) calc(-1 * var(--stack-y));rotate:7deg}
+  #profile.stacked .paper {transition-duration:0s}
+  @media(max-width:760px) {
+    #profile .paper {--stack-x:0px;--stack-y:calc(100% + 18px)}
+  }
 }

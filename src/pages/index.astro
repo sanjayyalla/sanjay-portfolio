@@ -296,62 +296,39 @@ const groupRows = document.querySelectorAll<HTMLElement>(".skill-grid > div");
 const orbit = document.querySelector<HTMLElement>(".orbit")!;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const desk = document.querySelector<SVGSVGElement>(".desk")!;
-const panels = Array.from(document.querySelectorAll<HTMLElement>(".ai-grid article, .pair article, .paper, .skill-grid > div, .credential-row"));
-const visible = new Set<HTMLElement>();
-const settled = new WeakSet<HTMLElement>();
-const scenes = new IntersectionObserver(entries => {
-  for (const item of entries) {
-    const el = item.target as HTMLElement;
-    if (item.isIntersecting) visible.add(el);
-    else visible.delete(el);
-  }
-  requestPaint();
-}, {rootMargin:"60px"});
-panels.forEach(el => scenes.observe(el));
-let pendingPaint = 0;
-function requestPaint(){
-  if (!pendingPaint && !motion.matches) pendingPaint = requestAnimationFrame(paintScroll);
-}
-function paintScroll(){
-  pendingPaint = 0;
-  const height = innerHeight;
-  // Use untransformed coordinates so the cards do not react to their own rotation.
-  const targets = Array.from(visible, el => {
-    let y = -window.scrollY;
-    for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) y += node.offsetTop;
-    return [el,y] as const;
-  });
-  for (const [el,top] of targets) {
-    const index = Array.prototype.indexOf.call(el.parentElement!.children, el);
-    const paper = el.classList.contains("paper");
-    const sign = index%2 ? 1 : -1;
-    const progress = Math.max(0,Math.min(1,(top / height - .59)/.43));
-    if (progress === 0) {
-      if (!settled.has(el)) {
-        el.style.removeProperty("rotate");
-        el.style.removeProperty("scale");
-        el.style.removeProperty("translate");
-        settled.add(el);
-      }
-      continue;
+// Start an eased lift as each card enters, even in browsers without view timelines.
+const cards = document.querySelectorAll(
+  ".ai-grid article, .pair article, .ledger > a, .timeline article, .skill-grid > div, .credential-row"
+);
+const floatObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const card = entry.target;
+    if (entry.isIntersecting && !card.classList.contains("floating")) {
+      card.classList.toggle("from-top", entry.boundingClientRect.top < 0);
+      card.classList.add("floating");
     }
-    settled.delete(el);
-    const tilt = paper ? (index-1)*18 : sign*5;
-    el.style.rotate = (motion.matches ? 0 : tilt*progress)+"deg";
-    el.style.scale = String(motion.matches ? 1 : 1-progress*(paper ? .16 : .08));
-    el.style.translate = motion.matches ? "none" : ((paper ? 1-index : sign)*progress*(paper ? 34 : 6))+"% 0";
   }
-}
-window.addEventListener("scroll",requestPaint,{passive:true});
-window.addEventListener("resize",requestPaint);
-motion.addEventListener("change",()=>{
-  for (const panel of panels) {
-    panel.style.removeProperty("rotate");
-    panel.style.removeProperty("scale");
-    panel.style.removeProperty("translate");
+}, {rootMargin:"0px 0px -5% 0px"});
+// Leave room for the animated offset so a lift cannot retrigger itself.
+const resetFloat = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) entry.target.classList.remove("floating", "from-top");
   }
-  requestPaint();
+}, {rootMargin:"120px 0px"});
+cards.forEach(card => {
+  floatObserver.observe(card);
+  resetFloat.observe(card);
 });
+
+const notes = document.querySelector<HTMLElement>("#profile")!;
+notes.classList.add("stacked");
+const fan = new IntersectionObserver(([entry]) => {
+  if (entry.intersectionRatio >= .60) notes.classList.remove("stacked");
+  else if (!entry.isIntersecting) notes.classList.add("stacked");
+}, {threshold:[0,.60]});
+fan.observe(notes);
+notes.addEventListener("focusin", () => notes.classList.remove("stacked"));
+
 document.querySelectorAll<HTMLButtonElement>(".paper").forEach(note=>{
   note.addEventListener("click",()=>{
     const flipped = note.getAttribute("aria-pressed") !== "true";

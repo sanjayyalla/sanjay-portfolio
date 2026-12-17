@@ -1,7 +1,6 @@
 // Project an inclined orbital plane, but keep the buttons facing the camera.
 export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
   const circuit = orbit.querySelector<SVGSVGElement>(".circuit")!;
-  const sun = orbit.querySelector<HTMLElement>(".sun")!;
   const planets = Array.from(orbit.querySelectorAll<HTMLElement>(".cluster"), planet => ({
     planet, a: Number(planet.dataset.angle), x: 0, y: 0, size: 0,
     caption:planet.querySelector<HTMLElement>(".planet-name")!, halfLabel:0
@@ -49,7 +48,6 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     depth = height * .37 * sy * Math.sin(inclination) / perspective;
     // The same perspective divide positions both the trail and the skill labels.
     circuit.style.transform = `perspective(${perspective}px) rotateX(${inclination}rad) scale(${rx/(width*.37)},${sy})`;
-    sun.style.transform = `scale(${zoom}) rotate(${yaw*.5}rad)`;
     placePlanets();
   }
   function placePlanets() {
@@ -93,7 +91,7 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     }
     const manual = spin !== 0 || yaw !== targetYaw || tilt !== targetTilt || zoom !== targetZoom;
     if (manual) {
-      const k = motion.matches ? 1 : 1-Math.exp(-dt/68);
+      const k = motion.matches || pointers.size ? 1 : 1-Math.exp(-dt/68);
       if (motion.matches) spin = 0;
       targetYaw += spin*dt;
       spin *= Math.exp(-dt/210);
@@ -132,13 +130,19 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
   });
   const pointers = new Map<number,{x:number;y:number}>();
   let drag = false, blockClick = false, lastMove = 0, velocity = 0;
+  let centerX = 0, centerY = 0;
   function separation(){
     const [a,b] = [...pointers.values()];
     return Math.hypot(a.x-b.x,a.y-b.y);
   }
   orbit.addEventListener("pointerdown",e=>{
     if(e.button!==0 || pointers.size>=2)return;
-    if (!pointers.size) {blockClick=false;drag=false;spin=0}
+    if (!pointers.size) {
+      const bounds = orbit.getBoundingClientRect();
+      centerX = bounds.left + bounds.width / 2;
+      centerY = bounds.top + bounds.height / 2;
+      blockClick=false;drag=false;spin=velocity=0;
+    }
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     lastMove=performance.now();
     if (pointers.size===2) {drag=blockClick=true;spin=0}
@@ -158,14 +162,20 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     if(!orbit.hasPointerCapture(e.pointerId))orbit.setPointerCapture(e.pointerId);
     orbit.classList.add("dragging");
     const before=pointers.size===2?separation():0;
+    const startX=p.x, startY=p.y;
     p.x=e.clientX;p.y=e.clientY;
     const now=performance.now();
     if(before>0) {targetZoom*=separation()/before;velocity=0;}
     else {
-      const delta=dx*5/width;
+      // Follow the tangent at the grabbed point on the projected orbit.
+      const x=(startX-centerX)/Math.max(rx,1), y=(startY-centerY)/Math.max(ry,1);
+      const radius=Math.hypot(x,y);
+      const tangentX=radius>.15 ? -y/radius : -1;
+      const tangentY=radius>.15 ? x/radius : 0;
+      const delta=tangentX*dx/Math.max(rx,1) + tangentY*dy/Math.max(ry,1);
       targetYaw+=delta;
-      targetTilt+=dy*75/height;
-      velocity=clamp(delta/Math.max(8,now-lastMove),-.003,.003);
+      targetTilt+=tangentX*dy*75/height;
+      velocity=clamp(delta/Math.max(8,now-lastMove),-.0015,.0015);
     }
     lastMove=now;
     render();
