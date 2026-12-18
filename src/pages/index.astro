@@ -7,7 +7,7 @@ import { siteConfig as me } from "../config";
 
 const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
 const copilot = {
-  layout: "lanes", ground: "dots",
+  layout: "lanes", ground: "dots", phoneLoop: true,
   alt: "Streamlit sends requests to FastAPI for authentication, document storage and vector search.",
   input: {label:"Streamlit",icon:"streamlit"},
   core: {label:"FastAPI",icon:"fastapi"},
@@ -144,13 +144,18 @@ const credentials = [
  </div>
 </div></div></section>
 <section id="toolkit" class="cosmos" aria-labelledby="toolkit-title">
+  <div class="meteors" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="cosmos-heading">
      <h2 id="toolkit-title">Engineering <em>toolkit</em></h2>
   </div>
    <div class="orbit" tabindex="0" role="group" aria-label="Interactive skills. Use arrow keys to rotate, plus and minus to zoom, Home to reset, and Space to toggle motion.">
-     <svg class="circuit" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" fill="none">
+     <div class="circuit" aria-hidden="true">
+     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" fill="none">
        <circle cx="50" cy="50" r="25" stroke="#72caff47" stroke-width=".12" stroke-dasharray=".35 .84"/>
        <circle cx="50" cy="50" r="43" stroke="#8ec9ff24" stroke-width=".1"/>
+       <circle cx="50" cy="50" r="37" stroke="#64caff" stroke-opacity=".58" stroke-width=".38"/>
+     </svg>
+     <svg class="orbit-stream" viewBox="0 0 100 100" fill="none">
        <defs>
          <linearGradient id="orbit-tail">
            <stop stop-color="#228eff" stop-opacity="0"/>
@@ -164,18 +169,16 @@ const credentials = [
            <stop offset="1" stop-color="#22bfff" stop-opacity="0"/>
          </radialGradient>
        </defs>
-       <circle cx="50" cy="50" r="37" stroke="#64caff" stroke-opacity=".58" stroke-width=".38"/>
-       <g class="orbit-stream">
          <path d="M17.957 31.5 A37 37 0 0 1 82.043 31.5" stroke="url(#orbit-tail)" stroke-width="1.8" opacity=".42" style="filter:blur(.85px)"/>
          <path d="M17.957 31.5 A37 37 0 0 1 82.043 31.5" stroke="url(#orbit-tail)" stroke-width=".68" stroke-linecap="round"/>
          <circle cx="82.043" cy="31.5" r="3.3" fill="url(#orbit-tip)"/>
          <circle cx="82.043" cy="31.5" r=".83" fill="white"/>
-       </g>
      </svg>
+     </div>
      <div class="sun" aria-hidden="true"><span class="corona"></span><span class="photosphere"></span></div>
      {groups.map(({label,index,angle})=>
        <button class="cluster" data-angle={angle} type="button" data-group={index} aria-haspopup="dialog" aria-label={"Explore "+skills[index][0]} style={`--phase:${index * -.82}s`}>
-         <span class="planet"><span class="bundle">{preview[index].map(name=><Mark name={marks[name] ?? name.toLowerCase()}/>)}</span></span>
+         <span class="planet"><span class="planet-glow"></span><span class="bundle">{preview[index].map(name=><Mark name={marks[name] ?? name.toLowerCase()}/>)}</span></span>
          <span class="planet-name">{label}</span>
        </button>)}
    </div>
@@ -263,6 +266,7 @@ const credentials = [
   return <Row class="credential-row" href={url}><Mark name={certificateIcons[i]}/><div><small>{issuer}</small><h3>{name}</h3></div><span>{date}</span>{url && <b aria-hidden="true">↗</b>}</Row>;
 })}</div></div>
 <div class="connect" id="contact">
+  <div class="aurora" aria-hidden="true"></div>
   <p class="invitation illustrated"><span>Let’s <em>connect.</em></span><Vignette scene="mail"/></p>
   <div class="contact-links"><a class="email" href={"mailto:"+me.social.email}>{me.social.email} ↗</a>
     <a href={me.social.linkedin}>LinkedIn ↗</a><a href={github}>GitHub ↗</a><a href="#work" class="btn btn--primary">Explore projects</a><a href="#top">Back to top ↑</a>
@@ -272,7 +276,7 @@ const credentials = [
 <dialog id="skill-detail" aria-labelledby="group-name">
   <button type="button" aria-label="Close skill details" autofocus>×</button>
   <h2 id="group-name"></h2>
-  <ul></ul>
+  <div class="star-map"><div class="connections" aria-hidden="true"></div><ul></ul></div>
 </dialog>
 {["system","motion/motion"].map(file=><script is:inline type="module" src={root+"assets/"+file+".js"}></script>)}
 <script>
@@ -344,12 +348,17 @@ let stopped = false;
 const sketches = [desk,...document.querySelectorAll<SVGSVGElement>(".vignette")];
 const onScreen = new Set<Element>();
 let inView = false;
+let orbitCoverage = 0;
+const lightweightMotion = matchMedia("(pointer: coarse), (max-width: 760px)");
+const contact = document.querySelector<HTMLElement>("#contact")!;
 const hero = setupHero(desk.parentElement!);
 const camera = setupCamera(orbit, motion);
 function syncMotion(){
   const still = dialog.open || motion.matches || document.hidden;
+  // On phones both neighboring illustrations can peek into the orbit viewport.
+  const prioritizeOrbit = lightweightMotion.matches && orbitCoverage >= .65 && !stopped;
   for (const sketch of sketches) {
-    const active = !still && onScreen.has(sketch);
+    const active = !still && !prioritizeOrbit && onScreen.has(sketch);
     sketch.toggleAttribute("data-playing",active);
     if (sketch === desk) {
       hero(active);
@@ -359,17 +368,21 @@ function syncMotion(){
   }
   const running = !stopped && !still && inView;
   orbit.toggleAttribute("data-running",running);
+  orbit.toggleAttribute("data-meteors",running && orbitCoverage >= .45);
+  contact.toggleAttribute("data-playing", !still && onScreen.has(contact));
   camera.setMotion(running);
 }
 const artworkObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
+    if (entry.target === orbit) orbitCoverage = entry.intersectionRatio;
     if (entry.isIntersecting) onScreen.add(entry.target);
     else onScreen.delete(entry.target);
   }
   inView = onScreen.has(orbit);
   syncMotion();
-});
-[orbit,...sketches].forEach(el=>artworkObserver.observe(el));
+}, {threshold:[0,.45,.65]});
+lightweightMotion.addEventListener("change",syncMotion);
+[orbit,contact,...sketches].forEach(el=>artworkObserver.observe(el));
 document.addEventListener("visibilitychange", syncMotion);
 syncMotion();
 motion.addEventListener("change",syncMotion);
@@ -381,6 +394,35 @@ orbit.addEventListener("keydown",event=>{
     syncMotion();
   }
 });
+const starMap = dialog.querySelector<HTMLElement>(".star-map")!;
+const connections = starMap.querySelector<HTMLElement>(".connections")!;
+// Measure once on opening and when the grid reflows. Lines sit behind the icons.
+const constellation = new ResizeObserver(() => {
+  if (!dialog.open) return;
+  const points = Array.from(starMap.querySelectorAll<HTMLElement>(".tool-mark"), icon => ({
+    x: icon.parentElement!.offsetLeft + icon.offsetLeft + icon.offsetWidth / 2,
+    y: icon.parentElement!.offsetTop + icon.offsetTop + icon.offsetHeight / 2
+  }));
+  const lines = document.createDocumentFragment();
+  for (let i = 1; i < points.length; i++) {
+    const point = points[i];
+    // A diagonal joins adjacent rows without running through a skill label.
+    const candidates = points.slice(0,i).filter(other => Math.abs(other.x-point.x)>1);
+    const previous = candidates.reduce((best, candidate) =>
+      Math.hypot(candidate.x-point.x,candidate.y-point.y) <
+      Math.hypot(best.x-point.x,best.y-point.y) ? candidate : best, candidates[0] ?? points[i-1]);
+    const dx = point.x - previous.x;
+    const dy = point.y - previous.y;
+    const line = document.createElement("span");
+    line.style.left = previous.x + "px";
+    line.style.top = previous.y + "px";
+    line.style.width = Math.hypot(dx,dy) + "px";
+    line.style.rotate = Math.atan2(dy,dx) + "rad";
+    line.style.animationDelay = (i-1)*70 + "ms";
+    lines.append(line);
+  }
+  connections.replaceChildren(lines);
+});
 document.querySelectorAll<HTMLButtonElement>("[data-group]").forEach(button=>{
   button.addEventListener("click",()=>{
     const row = groupRows[Number(button.dataset.group)];
@@ -388,13 +430,19 @@ document.querySelectorAll<HTMLButtonElement>("[data-group]").forEach(button=>{
     const list = row.querySelector("ul")!.cloneNode(true) as HTMLElement;
     list.querySelectorAll("img").forEach(img=>img.loading="eager");
     dialog.querySelector("ul")!.replaceWith(list);
+    list.querySelectorAll("li").forEach((skill,i) => skill.style.animationDelay = i*70 + "ms");
     dialog.showModal();
+    constellation.observe(starMap);
     dialog.scrollTop=0;
     syncMotion();
   });
 });
 dialog.addEventListener("click",()=>dialog.close());
-dialog.addEventListener("close",syncMotion);
+dialog.addEventListener("close",()=>{
+  constellation.disconnect();
+  connections.replaceChildren();
+  syncMotion();
+});
 const navLinks = document.querySelectorAll<HTMLAnchorElement>(".nav__link");
 const sections = [...document.querySelectorAll("main > section")];
 function highlightSection(){

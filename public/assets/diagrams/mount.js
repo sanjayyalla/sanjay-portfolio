@@ -7,6 +7,6 @@
 */
 import dg from './diagram.js';
 
-const go = () => dg.auto(document);
+const go = () => dg.auto(document, { controls: false });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true });
 else go();

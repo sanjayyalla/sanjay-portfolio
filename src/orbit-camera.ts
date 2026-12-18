@@ -1,14 +1,17 @@
 // Project an inclined orbital plane, but keep the buttons facing the camera.
 export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
-  const circuit = orbit.querySelector<SVGSVGElement>(".circuit")!;
+  const circuit = orbit.querySelector<HTMLElement>(".circuit")!;
+  const sun = orbit.querySelector<HTMLElement>(".sun")!;
+  let sunRadius = 0;
   const planets = Array.from(orbit.querySelectorAll<HTMLElement>(".cluster"), planet => ({
     planet, a: Number(planet.dataset.angle), x: 0, y: 0, size: 0,
+    glow: planet.querySelector<HTMLElement>(".planet-glow")!, layer: 0, hidden: false,
     caption:planet.querySelector<HTMLElement>(".planet-name")!, halfLabel:0
   }));
-  const stream = circuit.querySelector<SVGGElement>(".orbit-stream")!;
+  const stream = circuit.querySelector<SVGSVGElement>(".orbit-stream")!;
   const revolutionMs = 76000;
   const lightMs = 8200;
-  let phase = 0, light = 30, holdUntil = 0;
+  let phase = .14, light = 30, holdUntil = 0;
   let keyboardFocus = false;
   const rad = Math.PI / 180;
   const clamp = (n:number, min:number, max:number) => Math.max(min,Math.min(max,n));
@@ -16,6 +19,7 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
   let yaw = 0, tilt = 0, zoom = 1;
   let targetYaw = 0, targetTilt = 0, targetZoom = 1;
   let rx = 0, ry = 0, depth = 0, spin = 0;
+  let radiusX = 0, radiusY = 0, centerOffset = 0;
   let lit: HTMLElement | undefined;
   let animating = false;
   function highlight(degrees: number) {
@@ -27,27 +31,29 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
       const distance = Math.hypot(p.x-x,p.y-y);
       if (distance >= p.size * .61) continue;
       const t = 1 - distance / (p.size * .61);
-      next = p.planet;
-      next.style.setProperty("--hit",(t*t*(3-2*t)).toFixed(3));
+      next = p.glow;
+      next.style.opacity = (t*t*(3-2*t)).toFixed(3);
       break;
     }
-    if (lit && lit !== next) lit.style.removeProperty("--hit");
+    if (lit && lit !== next) lit.style.opacity = "0";
     lit = next;
   }
   function project() {
     if (!width || !height) return;
     const narrow = width < 680;
-    const inclination = ((narrow ? 25 : 40) + tilt) * rad;
-    const perspective = height * 2.6;
-    // Limit the near edge of the inclined ellipse, including room for the caption.
-    const nearLimit = height/2 - diameter*.66 - (narrow ? 5 : 21);
-    const limit = nearLimit / (height*.37*(Math.cos(inclination) + nearLimit*Math.sin(inclination)/perspective));
-    const sy = Math.min(limit, (narrow ? .99 : 1.1) * zoom);
-    rx = Math.min(width/2-diameter*.63-5, width * (narrow ? .344 : .367) * zoom);
-    ry = height * .37 * sy * Math.cos(inclination);
-    depth = height * .37 * sy * Math.sin(inclination) / perspective;
-    // The same perspective divide positions both the trail and the skill labels.
-    circuit.style.transform = `perspective(${perspective}px) rotateX(${inclination}rad) scale(${rx/(width*.37)},${sy})`;
+    // Project the back arc through the solar disc and reserve space for front labels.
+    const inclination = (70 + clamp(tilt,-20,10)) * rad;
+    const perspective = height * (narrow ? .58 : .74);
+    const nearLimit = height/2 - diameter*.67 - (narrow ? 32 : 46);
+    const nearRadius = Math.min(nearLimit, height * (narrow ? .35 : .31) * zoom * Math.cos(inclination) / Math.cos(70*rad));
+    const planeRadius = nearRadius / (Math.cos(inclination) + nearRadius*Math.sin(inclination)/perspective);
+    depth = planeRadius * Math.sin(inclination) / perspective;
+    ry = planeRadius * Math.cos(inclination);
+    radiusX = Math.min(width/2 - diameter*.64 - 5, width * .375 * zoom);
+    rx = radiusX * Math.sqrt(1-depth*depth);
+    radiusY = ry / (1-depth*depth);
+    centerOffset = radiusY * depth;
+    circuit.style.transform = `perspective(${perspective}px) rotateX(${inclination}rad) scale(${rx/(height*.37)},${planeRadius/(height*.37)})`;
     placePlanets();
   }
   function placePlanets() {
@@ -55,24 +61,36 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     for (const p of planets) {
       const angle = p.a + yaw + phase;
       const z = Math.sin(angle);
-      const q = 1/(1-depth*z);
-      p.x = rx * Math.cos(angle) * q;
-      p.y = ry * z * q;
-      const scale = Math.max(44/diameter,Math.sqrt(zoom)*q);
+      // Equal spacing around the projected ellipse avoids crowding the far arc.
+      p.x = radiusX * Math.cos(angle);
+      p.y = centerOffset + radiusY * z;
+      const scale = Math.max(44/diameter,Math.sqrt(zoom)*(1 + (width < 680 ? .15 : .24)*z));
       p.size = diameter * scale;
       const safeX = width/2 - p.halfLabel*scale - 6;
       const offset = (clamp(p.x,-safeX,safeX)-p.x)/scale;
+      const eclipsed = z < 0 && Math.hypot(p.x,p.y) < sunRadius + p.size*.15;
+      if (eclipsed !== p.hidden) {
+        p.hidden = eclipsed;
+        p.planet.classList.toggle("eclipsed", eclipsed);
+      }
       if (offset || p.caption.style.transform) {
         p.caption.style.transform = offset ? `translateX(${offset}px)` : "";
       }
       p.planet.style.transform = `translate3d(${p.x}px,${p.y}px,0) scale(${scale})`;
-      p.planet.style.zIndex = String(20 + Math.round(10*z));
+      const layer = 20 + Math.round(10*z);
+      if (layer !== p.layer) {
+        p.planet.classList.toggle("far", layer < 20);
+        p.layer = layer;
+        p.planet.style.zIndex = String(layer);
+      }
     }
 
   }
   new ResizeObserver(([entry])=>{
     width=entry.contentRect.width;
     height=entry.contentRect.height;
+    circuit.style.width = height + "px";
+    sunRadius = sun.offsetWidth / 2;
     diameter=planets[0].planet.offsetWidth;
     for (const p of planets) p.halfLabel=p.caption.offsetWidth/2;
     project();
@@ -87,7 +105,7 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     if (cruising) phase = (phase + elapsed * 2*Math.PI/revolutionMs) % (2*Math.PI);
     if (animating) {
       light = (light + elapsed * 360/lightMs) % 360;
-      stream.setAttribute("transform", `rotate(${light} 50 50)`);
+      stream.style.transform = `rotate(${light}deg)`;
     }
     const manual = spin !== 0 || yaw !== targetYaw || tilt !== targetTilt || zoom !== targetZoom;
     if (manual) {
@@ -108,7 +126,7 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     frame = (animating || manual) ? requestAnimationFrame(update) : 0;
   }
   function render(){
-    targetTilt = clamp(targetTilt,-20,width<680?17:14);
+    targetTilt = clamp(targetTilt,-20,10);
     targetZoom = clamp(targetZoom,.8,1.2);
     holdUntil = performance.now() + 1100;
     if (!frame) {last=performance.now()-16;frame=requestAnimationFrame(update)}
@@ -126,7 +144,7 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
   });
   orbit.addEventListener("focusout",()=>{keyboardFocus=false});
   orbit.addEventListener("dblclick",event=>{
-    if (event.target === orbit) reset();
+    if (event.target === orbit || sun.contains(event.target as Node)) reset();
   });
   const pointers = new Map<number,{x:number;y:number}>();
   let drag = false, blockClick = false, lastMove = 0, velocity = 0;
@@ -168,11 +186,11 @@ export function setupCamera(orbit: HTMLElement, motion: MediaQueryList) {
     if(before>0) {targetZoom*=separation()/before;velocity=0;}
     else {
       // Follow the tangent at the grabbed point on the projected orbit.
-      const x=(startX-centerX)/Math.max(rx,1), y=(startY-centerY)/Math.max(ry,1);
+      const x=(startX-centerX)/Math.max(radiusX,1), y=(startY-centerY-centerOffset)/Math.max(radiusY,1);
       const radius=Math.hypot(x,y);
       const tangentX=radius>.15 ? -y/radius : -1;
       const tangentY=radius>.15 ? x/radius : 0;
-      const delta=tangentX*dx/Math.max(rx,1) + tangentY*dy/Math.max(ry,1);
+      const delta=tangentX*dx/Math.max(radiusX,1) + tangentY*dy/Math.max(radiusY,1);
       targetYaw+=delta;
       targetTilt+=tangentX*dy*75/height;
       velocity=clamp(delta/Math.max(8,now-lastMove),-.0015,.0015);
