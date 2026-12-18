@@ -1,0 +1,114 @@
+---
+interface Props { kind: "rag" | "kafka" | "api" }
+const { kind } = Astro.props;
+const labels = {
+  rag: "Documents are split into chunks, embedded and indexed in pgvector. A question retrieves matching passages for a sourced answer.",
+  kafka: "Kafka producers publish events to topic partitions. Consumers read each partition in order.",
+  api: "A client sends a request through the gateway to a service and receives a response."
+};
+---
+<div class={`flow ${kind}`} role="img" aria-label={labels[kind]}>
+  {kind === "rag" && (
+    <svg viewBox="0 0 360 238" aria-hidden="true">
+      <defs>
+        <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#92e8ff" opacity=".2"/></pattern>
+      </defs>
+      <rect width="360" height="238" fill="url(#dots)"/>
+      <path class="wire" d="M43 52H316V103Q316 119 300 119H216Q200 119 200 135V174M43 174H316"/>
+      <g class="pulse index"><path d="M43 52h21"/><circle cx="64" cy="52" r="3"/></g>
+      <g class="pulse search"><path d="M43 174h21"/><circle cx="64" cy="174" r="3"/></g>
+      <g class="pulse match"><circle cx="316" cy="52" r="3"/></g>
+      <g class="pulse reply"><path d="M200 174h18"/><circle cx="218" cy="174" r="3"/></g>
+      {[[43,52],[131,52],[221,52],[316,52],[43,174],[200,174],[316,174]].map(([x,y])=>
+        <rect class="box" x={x-23} y={y-23} width="46" height="46" rx="12"/>)}
+      <g class="glyph">
+        <path d="M34 40h12l6 6v18H34z M46 40v7h6M38 52h10m-10 6h7"/>
+        {[42,50,58].map(y=><rect x="120" y={y} width="22" height="4" rx="2"/>)}
+        {[4,10,7,13,6,9].map((h,i)=><path d={`M${208+i*5} ${52-h}v${h*2}`} stroke={i%2?"#a998ff":"#66f6de"}/>)}
+        <ellipse cx="316" cy="44" rx="12" ry="5"/>
+        <path d="M304 44v16c0 7 24 7 24 0V44m-24 8c0 7 24 7 24 0"/>
+        <path d="M31 163h24v17H42l-8 6v-6h-3z M37 170h12m-12 5h6"/>
+        <circle cx="197" cy="171" r="9"/><path d="m204 178 9 9"/>
+        <path d="M305 166h21m-21 7h12m-12 7h7m4 0 4 4 8-10"/>
+      </g>
+      {["Document","Chunks","Embeddings","pgvector"].map((name,i)=><text x={[43,131,221,316][i]} y="94">{name}</text>)}
+      <text x="43" y="217">Question</text><text x="200" y="217">Retrieval</text><text x="316" y="217">Answer</text>
+    </svg>
+  )}
+  {kind === "kafka" && (
+    <svg viewBox="0 0 320 106" aria-hidden="true">
+      <text x="160" y="14">Kafka topic</text>
+      {[31,51,71].map((y,i)=><g>
+        <path class="wire" d={`M36 51 Q70 51 81 ${y} H239 Q250 51 284 51`}/>
+        <rect class="box" x="92" y={y-8} width="136" height="16" rx="5"/>
+        <text class="partition" x="107" y={y+4}>P{i}</text>
+        <g class="events" style={`animation-delay:${-i*.84}s;fill:${["#c4afff","#64f9e2","#71caff"][i]}`}>
+          {[0,1,2,3].map(n=><rect x={124+n*15} y={y-4} width="10" height="8" rx="2" opacity={.35+n*.2}/>)}
+        </g>
+      </g>)}
+      <path class="wire" d="M36 51H92M228 51H284"/>
+      <g class="delivery"><circle cx="36" cy="51" r="3"/><circle cx="228" cy="51" r="3"/></g>
+      {[36,284].map(x=><circle class="box" cx={x} cy="51" r="15"/>)}
+      <path class="glyph" d="M29 51h14m-6-6 6 6-6 6M277 51l5 5 9-10"/>
+      <text x="36" y="96">Producer</text><text x="284" y="96">Consumer</text>
+    </svg>
+  )}
+  {kind === "api" && (
+    <div class="trace">
+      <span>Client</span><i></i><span>Gateway</span><i></i>
+      <span class="endpoint"><span>Service</span><span>Catalog</span><span>Orders</span></span>
+    </div>
+  )}
+</div>
+<script>
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.toggleAttribute("data-active",entry.isIntersecting);
+  });
+  document.querySelectorAll(".flow").forEach(flow => observer.observe(flow));
+</script>
+<style>
+  .flow {color:#effaff;--beam:#64f9e2}
+  svg {display:block;width:100%;height:100%}
+  text {fill:currentColor;text-anchor:middle;font:500 13px Bricolage,sans-serif}
+  .wire,.glyph,.pulse {fill:none;stroke:#65d6ff70;stroke-width:1.5}
+  .glyph,.pulse {stroke:var(--beam);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .box {fill:#0c2944;stroke:#60dfff88}
+  .pulse circle,.delivery {fill:white;stroke:var(--beam)}
+  .rag {height:100%;max-width:530px;margin:auto}
+  .kafka {margin-top:14px;padding:6px 8px;border-radius:14px;background:linear-gradient(125deg,#081a36,#103654);max-width:375px}
+  .kafka svg {height:auto}
+  .partition {font:11px monospace;fill:#c4d7fb}
+  .events {fill:var(--beam)}
+  .trace {display:flex;align-items:center;gap:5px;height:28px;margin-bottom:12px;font:500 13px Bricolage,sans-serif}
+  .trace i {flex:1;position:relative;height:9px;border-block:1px solid #8adff865;background:none;box-shadow:none}
+  .trace i::before,.trace i::after {
+    content:"";position:absolute;width:100%;height:6px;left:0;top:-4px;
+    background:radial-gradient(circle at calc(100% - 3px) 50%,white 2px,transparent 3px),
+      linear-gradient(90deg,transparent,var(--beam)) center/100% 2px no-repeat;
+    filter:drop-shadow(0 0 3px var(--beam));transform-origin:left;
+  }
+  .trace i::after {top:auto;bottom:-4px;--beam:#cbbaff;background:radial-gradient(circle at 3px 50%,white 2px,transparent 3px),linear-gradient(90deg,var(--beam),transparent) center/100% 2px no-repeat;transform-origin:right}
+  .endpoint span {display:none}
+  :global([data-stage="0"]) .endpoint span:first-child,:global([data-stage="1"]) .endpoint span:nth-child(2),:global([data-stage="2"]) .endpoint span:last-child {display:inline}
+  @keyframes ingest {0% {opacity:0;transform:translateX(0)} 4%,31% {opacity:1} 35%,100% {opacity:0;transform:translateX(252px)}}
+  @keyframes retrieve {0%,36% {opacity:0;transform:translateX(0)} 40%,58% {opacity:1} 62%,100% {opacity:0;transform:translateX(136px)}}
+  @keyframes lookup {0%,38% {opacity:0;transform:translate(0,0)} 42% {opacity:1} 49% {transform:translate(0,67px)} 63% {transform:translate(-116px,67px)} 70%,100% {opacity:0;transform:translate(-116px,122px)}}
+  @keyframes answer {0%,70% {opacity:0;transform:translateX(0)} 75%,89% {opacity:1} 94%,100% {opacity:0;transform:translateX(98px)}}
+  @keyframes stream {0% {opacity:0;transform:translateX(0)} 15%,85% {opacity:1} 100% {opacity:0;transform:translateX(46px)}}
+  @keyframes deliver {from {transform:translateX(0)} to {transform:translateX(56px)}}
+  @keyframes hop {0%,25%,100% {opacity:0;transform:scaleX(0)} 3% {opacity:1} 20% {opacity:1;transform:scaleX(1)} 24% {opacity:0;transform:scaleX(1)}}
+  @media(prefers-reduced-motion:no-preference){
+    .flow[data-active] :is(.pulse,.events,.delivery) {will-change:transform,opacity}
+    .index {animation:ingest 5s linear infinite}
+    .search {animation:retrieve 5s linear infinite}
+    .match {animation:lookup 5s linear infinite}
+    .reply {animation:answer 5s linear infinite}
+    .events {animation:stream 2.5s linear infinite}
+    .delivery {animation:deliver 1.25s linear infinite}
+    .trace i::before,.trace i::after {animation:hop 3.6s linear infinite both}
+    .trace i:last-of-type::before {animation-delay:.8s}
+    .trace i:last-of-type::after {animation-delay:1.6s}
+    .trace i:first-of-type::after {animation-delay:2.4s}
+    .flow:not([data-active]) :is(.pulse,.events,.delivery),.flow:not([data-active]) i::before,.flow:not([data-active]) i::after {animation-play-state:paused}
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Vignette from "../components/Vignette.astro";
+import Flow from "../components/Flow.astro";
 import Activity from "../components/Activity.astro";
 import Desk from "../components/Desk.astro";
 import Mark from "../components/Mark.astro";
@@ -192,7 +193,14 @@ const credentials = [
   <h3>Support Triage Copilot</h3>
   <p>Support teams can search PDFs and text files, check the sources behind an answer, and draft a handoff for a teammate.</p>
   <a class="link" href={github+"/support-triage-copilot"}>Explore Copilot</a>
-  <div class="copilot" data-module={root+"assets/diagrams/mount.js"}><div class="dg" data-diagram={JSON.stringify(copilot)}></div></div>
+  <div class="copilot" data-module={root+"assets/diagrams/mount.js"}>
+    <div class="switch" aria-label="Copilot diagrams" role="group">
+      <button type="button" aria-pressed="true" aria-controls="rag">RAG pipeline</button>
+      <button type="button" aria-pressed="false" aria-controls="architecture">Architecture</button>
+    </div>
+    <div id="rag"><Flow kind="rag" /></div>
+    <div id="architecture" hidden><div class="dg" data-diagram={JSON.stringify(copilot)}></div></div>
+  </div>
  </article>
  <article>
   <h3>AI JobMatch automation</h3>
@@ -209,8 +217,8 @@ const credentials = [
      <h3><a class="link" href={github+"/"+project.repo}>{project.name}</a></h3>
      <p>{project.desc}</p><p class="tags">{project.tags}</p>
    </div>
-   <div class="diagram" data-stage="0">
-     <div class="route-track" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="diagram" id={i===1 ? "api-trace" : undefined} data-stage="0">
+     {i===1 ? <Flow kind="api" /> : <div class="route-track" aria-hidden="true"><i></i><i></i><i></i></div>}
      <div class="nodes">{project.nodes.map((node,j)=>
        <button aria-pressed={j===0} data-note={project.notes[j]}>{node}</button>)}</div>
      <div role="status">{project.notes[0]}</div>
@@ -226,7 +234,7 @@ const credentials = [
 </div></section>
 <section class="section" id="experience"><div class="wrap"><h2>Work experience</h2>
 <div class="timeline fill"><span class="career-track" aria-hidden="true"></span>
-    <article><div><div class="stack-icons"><Mark name="python"/><Mark name="fastapi"/><Mark name="kafka"/><Mark name="postgres"/></div><small>Aug 2025 – present</small><p>Hyderabad, India</p></div>
+    <article id="kafka-stream"><div><div class="stack-icons"><Mark name="python"/><Mark name="fastapi"/><Mark name="kafka"/><Mark name="postgres"/></div><small>Aug 2025 – present</small><p>Hyderabad, India</p><Flow kind="kafka" /></div>
       <div><h3>Associate Software Engineer</h3><strong>Jocata Financial Advisory Services</strong>
         <ul><li>Develop secure REST APIs for financial applications using Python and FastAPI.</li>
           <li>Build distributed data workflows with Apache Kafka and NiFi, including asynchronous and batch processing.</li>
@@ -284,6 +292,15 @@ import { setupHero } from "../hero";
 import { setupCamera } from "../orbit-camera";
 // Start downloading the project diagram shortly before it scrolls into view.
 const copilotPanel = document.querySelector<HTMLElement>(".copilot")!;
+const diagramViews = copilotPanel.querySelectorAll<HTMLButtonElement>("[aria-controls]");
+for (const view of diagramViews) {
+  view.addEventListener("click", () => {
+    for (const choice of diagramViews) {
+      choice.setAttribute("aria-pressed", String(choice === view));
+      document.getElementById(choice.getAttribute("aria-controls")!)!.hidden = choice !== view;
+    }
+  });
+}
 const loadDiagram = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   loadDiagram.disconnect();
@@ -297,7 +314,7 @@ const loadDiagram = new IntersectionObserver(entries => {
   };
   document.head.append(script);
 }, {rootMargin:"350px 0px"});
-loadDiagram.observe(copilotPanel);
+loadDiagram.observe(document.getElementById("architecture")!);
 const dialog = document.querySelector<HTMLDialogElement>("#skill-detail")!;
 const groupRows = document.querySelectorAll<HTMLElement>(".skill-grid > div");
 const orbit = document.querySelector<HTMLElement>(".orbit")!;
