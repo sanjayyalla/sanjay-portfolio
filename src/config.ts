@@ -4,7 +4,7 @@ export const siteConfig = {
   description: "Explore Sanjay Yalla’s backend engineering work across financial APIs, distributed data pipelines, and Java microservices.",
   accentColor: "#2453a8",
   social: {
-    email: "sanjayyalla4661@gmail.com",
+    email: "sanjay.yalla.connect@gmail.com",
     linkedin: "https://www.linkedin.com/in/sanjayyalla/",
     github: "https://github.com/sanjayyalla",
     twitter: "",
